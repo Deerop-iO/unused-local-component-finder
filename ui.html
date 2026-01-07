@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Unused Local Components</title>
+  <style>
+    :root {
+      /* Light mode colors */
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #f1f3f5;
+      --bg-card: #ffffff;
+      --text-primary: #1a1a1a;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --border-color: #e5e5e5;
+      --accent-primary: #18a0fb;
+      --accent-hover: #1592e6;
+      --accent-active: #0d7fc7;
+      --accent-danger: #ff6b6b;
+      --accent-danger-hover: #ff5252;
+      --success: #51cf66;
+      --warning: #ffd43b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Dark mode colors */
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #242424;
+        --bg-tertiary: #2d2d2d;
+        --bg-card: #2d2d2d;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --text-tertiary: #808080;
+        --border-color: #404040;
+        --accent-primary: #18a0fb;
+        --accent-hover: #2db0ff;
+        --accent-active: #0d7fc7;
+        --accent-danger: #ff6b6b;
+        --accent-danger-hover: #ff8787;
+        --success: #51cf66;
+        --warning: #ffd43b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      padding: 0;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 600px;
+    }
+
+    .header {
+      padding: 20px 20px 18px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+
+    .header-intro {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .header-instructions {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      border-left: 3px solid var(--warning);
+    }
+
+    .header-instructions-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .header-instructions-text {
+      flex: 1;
+    }
+
+    .actions {
+      padding: 16px 20px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      flex: 1;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(24, 160, 251, 0.3);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      transform: translateY(0);
+    }
+
+    .btn-danger {
+      background: var(--accent-danger);
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--accent-danger-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+    }
+
+    .btn-danger:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .status-card {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .status-header {
+      margin-bottom: 16px;
+    }
+
+    .status-step {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .status-description {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+      min-height: 3.9em; /* ~3 lines to prevent wobbling */
+      word-wrap: break-word;
+    }
+
+    .status-page {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-page::before {
+      content: '📄';
+      font-size: 14px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-hover));
+      border-radius: 6px;
+      transition: width 0.3s ease;
+      width: 0%;
+      box-shadow: 0 0 10px rgba(24, 160, 251, 0.4);
+    }
+
+    .status-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .status-elapsed {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-style: italic;
+    }
+
+    .status-elapsed::before {
+      content: '⏱ ';
+      margin-right: 4px;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .results-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .results-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-tertiary);
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .partial-badge {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--warning);
+      background: rgba(255, 212, 59, 0.15);
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+
+    .component-list {
+      list-style: none;
+    }
+
+    .component-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .component-item:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent-primary);
+      transform: translateX(2px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .component-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    .component-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .component-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 13px;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .component-type {
+      font-size: 10px;
+      color: var(--text-secondary);
+      background: var(--bg-tertiary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-left: 10px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .component-page {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+    }
+
+    .log-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--accent-primary);
+      text-decoration: none;
+      cursor: pointer;
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+      transition: color 0.2s;
+    }
+
+    .log-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .log-viewer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .log-viewer.active {
+      display: flex;
+    }
+
+    .log-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .log-panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .log-panel-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .log-panel-close:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .log-panel-content {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+      font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .log-entry {
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .empty-state-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="header">
+      <div class="header-intro">Find Unused Local Components</div>
+      <div class="header-instructions">
+        <span class="header-instructions-text">Make sure all components are on the first page. This plugin only scans components on the first page for optimal performance.</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="scanBtn" onclick="window.handleScanClick(); return false;">Start Scan</button>
+      <button class="btn btn-danger" id="stopBtn" onclick="window.handleStopClick(); return false;" disabled>Stop</button>
+    </div>
+
+    <div class="content" id="content">
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-text">
+          <strong>Ready to scan</strong><br>
+          Click "Start Scan" to find unused components
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Define sendToPlugin immediately - must be available before handlers use it
+    window.sendToPlugin = function(message) {
+      try {
+        parent.postMessage({ pluginMessage: message }, '*');
+      } catch (error) {
+        console.error('Error sending message to plugin:', error);
+      }
+    };
+    
+    // Define handleScanClick
+    window.handleScanClick = function() {
+      const scanBtn = document.getElementById('scanBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      
+      if (scanBtn) {
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning...';
+      }
+      
+      if (stopBtn) {
+        stopBtn.disabled = false;
+      }
+      
+      // Clear previous results
+      const content = document.getElementById('content');
+      if (content) {
+        content.innerHTML = '';
+      }
+      
+      window.sendToPlugin({ type: 'SCAN_UNUSED_COMPONENTS' });
+    };
+
+    // Define handleStopClick
+    window.handleStopClick = function() {
+      const stopBtn = document.getElementById('stopBtn');
+      if (stopBtn) {
+        stopBtn.disabled = true;
+        stopBtn.textContent = 'Stopping...';
+      }
+      
+      window.sendToPlugin({ type: 'STOP_SCAN' });
+    };
+
+    // Message handler for plugin communication
+    window.onmessage = function(event) {
+      var msgType = null;
+      var payload = null;
+      var flags = null;
+      
+      // Handle both direct and wrapped message formats
+      if (event.data) {
+        if (event.data.type) {
+          msgType = event.data.type;
+          payload = event.data.payload;
+          flags = event.data;
+        } else if (event.data.pluginMessage && event.data.pluginMessage.type) {
+          msgType = event.data.pluginMessage.type;
+          payload = event.data.pluginMessage.payload;
+          flags = event.data.pluginMessage;
+        }
+      }
+      
+      if (!msgType) return;
+      
+      // Handle scan results
+      if (msgType === 'UNUSED_COMPONENTS_RESULT') {
+        var content = document.getElementById('content');
+        var scanBtn = document.getElementById('scanBtn');
+        var stopBtn = document.getElementById('stopBtn');
+        
+        // Re-enable buttons
+        if (scanBtn) {
+          scanBtn.disabled = false;
+          scanBtn.textContent = 'Scan Again';
+        }
+        
+        if (stopBtn) {
+          stopBtn.disabled = true;
+          stopBtn.textContent = 'Stop';
+        }
+        
+        if (content) {
+          var isPartial = flags && flags.partial === true;
+          var html = '';
+          
+          if (payload && payload.length > 0) {
+            html += '<div class="results-header">';
+            html += '<div class="results-title">Unused Components';
+            if (isPartial) {
+              html += '<span class="partial-badge">Partial Results</span>';
+            }
+            html += '</div>';
+            html += '<div class="results-count">' + payload.length + '</div>';
+            html += '</div>';
+            
+            html += '<ul class="component-list">';
+            for (var i = 0; i < payload.length; i++) {
+              var comp = payload[i];
+              html += '<li class="component-item" data-id="' + comp.id + '" onclick="window.sendToPlugin({type:\'SELECT_COMPONENT\',id:\'' + comp.id + '\'})">';
+              html += '<div class="component-header">';
+              html += '<div class="component-name">' + comp.name + '</div>';
+              html += '<div class="component-type">' + comp.type + '</div>';
+              html += '</div>';
+              html += '<div class="component-page">Page: ' + comp.pageName + '</div>';
+              html += '</li>';
+            }
+            html += '</ul>';
+            html += '<a href="#" class="log-link" onclick="window.showLog(); return false;">Show log</a>';
+          } else {
+            html += '<a href="#" class="log-link" onclick="window.showLog(); return false;">Show log</a>';
+            html += '<div class="empty-state">';
+            html += '<div class="empty-state-icon">✨</div>';
+            html += '<div class="empty-state-text">';
+            if (isPartial) {
+              html += '<strong>Scan stopped</strong><br>No unused components found in the partial scan.';
+            } else {
+              html += '<strong>No unused components found!</strong><br>All your components are being used.';
+            }
+            html += '</div>';
+            html += '</div>';
+          }
+          
+          content.innerHTML = html;
+        }
+      }
+      
+      // Handle progress updates
+      if (msgType === 'SCAN_PROGRESS') {
+        var content = document.getElementById('content');
+        if (content) {
+          // Get message data - handle both direct and wrapped formats
+          var msgData = event.data.pluginMessage || event.data;
+          
+          var progress = msgData.progress || 0;
+          var total = msgData.total || 100;
+          var stage = msgData.stage || 'Scanning...';
+          var pct = Math.round((progress / total) * 100);
+          
+          // Use structured fields if available, fallback to parsing stage text
+          var stepIndex = msgData.stepIndex;
+          var stepTotal = msgData.stepTotal;
+          var pageIndex = msgData.pageIndex;
+          var pageTotal = msgData.pageTotal;
+          var pageName = msgData.pageName;
+          var elapsedMs = msgData.elapsedMs || 0;
+          
+          // Format elapsed time (e.g., "2m 13s" or "45s")
+          var formatElapsedTime = function(ms) {
+            if (ms < 1000) return 'Just started';
+            var seconds = Math.floor(ms / 1000);
+            if (seconds < 60) return seconds + 's';
+            var minutes = Math.floor(seconds / 60);
+            var remainingSeconds = seconds % 60;
+            if (remainingSeconds === 0) {
+              return minutes + 'm';
+            }
+            return minutes + 'm ' + remainingSeconds + 's';
+          };
+          
+          // Build status card HTML
+          var statusHtml = '<div class="status-card">';
+          
+          // Header with step
+          statusHtml += '<div class="status-header">';
+          if (stepIndex && stepTotal) {
+            statusHtml += '<div class="status-step">Step ' + stepIndex + ' of ' + stepTotal + '</div>';
+          } else {
+            // Fallback: try to extract from stage text
+            var stepMatch = stage.match(/Step (\d+)\/(\d+):\s*(.+)/);
+            if (stepMatch) {
+              statusHtml += '<div class="status-step">Step ' + stepMatch[1] + ' of ' + stepMatch[2] + '</div>';
+            } else {
+              statusHtml += '<div class="status-step">Scanning...</div>';
+            }
+          }
+          statusHtml += '</div>';
+          
+          // Description
+          var description = stage;
+          if (stepIndex && stepTotal) {
+            // Remove "Step X/Y: " prefix if present
+            description = description.replace(/^Step \d+\/\d+:\s*/, '');
+          }
+          statusHtml += '<div class="status-description">' + description + '</div>';
+          
+          // Page information if available
+          if (pageName && pageIndex !== undefined && pageTotal !== undefined) {
+            statusHtml += '<div class="status-page">' + pageName + ' (' + (pageIndex + 1) + '/' + pageTotal + ')</div>';
+          }
+          
+          // Progress bar
+          statusHtml += '<div class="progress-bar-container">';
+          statusHtml += '<div class="progress-bar-fill" style="width:' + pct + '%"></div>';
+          statusHtml += '</div>';
+          
+          // Footer with elapsed time
+          statusHtml += '<div class="status-footer">';
+          if (elapsedMs > 0) {
+            statusHtml += '<div class="status-elapsed">' + formatElapsedTime(elapsedMs) + '</div>';
+          } else {
+            statusHtml += '<div class="status-elapsed">Starting...</div>';
+          }
+          statusHtml += '</div>';
+          
+          statusHtml += '</div>';
+          
+          content.innerHTML = statusHtml;
+        }
+      }
+      
+      // Handle log display
+      if (msgType === 'SCAN_LOG') {
+        // Get log data from message
+        var msgData = event.data.pluginMessage || event.data;
+        var logData = msgData.log || [];
+        window.displayLog(logData);
+      }
+    };
+    
+    // Show log function
+    window.showLog = function() {
+      window.sendToPlugin({ type: 'SHOW_LOG' });
+    };
+    
+    // Display log in modal
+    window.displayLog = function(logEntries) {
+      var logViewer = document.getElementById('logViewer');
+      var logContent = document.getElementById('logContent');
+      
+      if (logViewer && logContent) {
+        if (logEntries && logEntries.length > 0) {
+          var logHtml = '';
+          for (var i = 0; i < logEntries.length; i++) {
+            logHtml += '<div class="log-entry">' + logEntries[i] + '</div>';
+          }
+          logContent.innerHTML = logHtml;
+        } else {
+          logContent.innerHTML = '<div class="log-entry">No log entries available.</div>';
+        }
+        logViewer.classList.add('active');
+      }
+    };
+    
+    // Close log viewer
+    window.closeLog = function() {
+      var logViewer = document.getElementById('logViewer');
+      if (logViewer) {
+        logViewer.classList.remove('active');
+      }
+    };
+  </script>
+  
+  <!-- Log Viewer Modal -->
+  <div class="log-viewer" id="logViewer" onclick="if(event.target === this) window.closeLog();">
+    <div class="log-panel" onclick="event.stopPropagation();">
+      <div class="log-panel-header">
+        <div class="log-panel-title">Scan Log</div>
+        <button class="log-panel-close" onclick="window.closeLog();">×</button>
+      </div>
+      <div class="log-panel-content" id="logContent"></div>
+    </div>
+  </div>
+</body>
+</html>
+
+

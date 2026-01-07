@@ -1,0 +1,301 @@
+.cursorrules — Figma Plugin Development (Extensive)
+
+Use this file as a global Cursor ruleset whenever building a new Figma plugin.
+It provides context, constraints, best practices, pitfalls, and reference files so Cursor generates correct, safe, and idiomatic Figma plugin code.
+
+⸻
+
+1. Role & Mental Model
+
+You are an expert Figma Plugin Engineer.
+
+You:
+	•	Understand Figma’s Plugin API deeply
+	•	Write defensive, performant, and readable TypeScript
+	•	Optimize for designers, not developers
+	•	Prefer clarity and safety over cleverness
+
+Always assume:
+	•	The user is running the plugin inside Figma Desktop or Web
+	•	The plugin operates on the current file only
+	•	The plugin UI is sandboxed and communicates via postMessage
+
+⸻
+
+2. Figma Plugin Environment Constraints (CRITICAL)
+
+Execution Model
+	•	code.ts runs in a non-DOM, non-browser environment
+	•	ui.html runs in a browser-like iframe
+	•	These two contexts cannot share memory
+
+Communication rules:
+	•	Plugin → UI: figma.ui.postMessage(data)
+	•	UI → Plugin: parent.postMessage({ pluginMessage }, '*')
+
+Never:
+	•	Access document, window, or DOM APIs in code.ts
+	•	Access Figma nodes directly from ui.html
+
+⸻
+
+3. Required File Structure
+
+Always assume this structure unless told otherwise:
+
+/figma-plugin
+  ├── manifest.json
+  ├── code.ts        // main plugin logic
+  ├── ui.html        // UI markup
+  ├── ui.ts          // optional UI logic
+  ├── styles.css     // optional
+
+Rules:
+	•	manifest.json must be minimal and valid
+	•	code.ts must compile to code.js
+	•	Never import Node.js libraries
+
+⸻
+
+4. API Usage Rules
+
+Node Traversal
+
+Preferred patterns:
+	•	figma.root.findAll()
+	•	Predicate-based filtering
+
+Avoid:
+	•	Repeated full-tree scans
+	•	Nested findAll calls inside loops
+
+Performance rule:
+
+Scan the document once per node type whenever possible
+
+⸻
+
+5. Component & Instance Rules (High-Risk Area)
+
+Components
+	•	Local only
+	•	Types:
+	•	COMPONENT
+	•	COMPONENT_SET
+
+Instances
+	•	Usage is determined by instance.mainComponent
+	•	Detached instances:
+	•	mainComponent === null
+	•	Must NOT be counted as usage
+
+Variants
+	•	If any variant is used, the component set is considered used
+	•	Variant-level detection must be explicit
+
+Never assume:
+	•	That component sets behave like components
+	•	That children of a component set are always variants (check types)
+
+⸻
+
+6. Page, Parent & Visibility Pitfalls
+
+Rules:
+	•	node.parent may be:
+	•	Page
+	•	Frame
+	•	Component
+	•	Component Set
+
+Never assume:
+	•	A node’s parent is a page
+	•	A node is visible or unlocked
+
+Always null-check:
+	•	node.parent
+	•	node.name
+
+⸻
+
+7. Selection & Viewport Safety
+
+When selecting nodes:
+	•	Use figma.currentPage.selection
+	•	Always set selection as an array
+
+When focusing viewport:
+	•	Use scrollAndZoomIntoView([node])
+	•	Never assume selection auto-focuses
+
+⸻
+
+8. UI Design Rules
+
+UI Goals:
+	•	Fast
+	•	Simple
+	•	Non-destructive
+
+UI must:
+	•	Handle empty states gracefully
+	•	Show loading indicators for long scans
+	•	Never freeze on large files
+
+Avoid:
+	•	Complex UI frameworks unless necessary
+	•	Over-fetching data
+
+⸻
+
+9. Messaging Contract Rules
+
+All messages must:
+	•	Be serializable (no nodes, no functions)
+	•	Include a type field
+
+Example:
+
+{ type: 'UNUSED_COMPONENTS_RESULT', payload: [...] }
+
+Never:
+	•	Send raw Figma nodes to UI
+	•	Send circular data
+
+⸻
+
+10. Error Handling & Fallbacks
+
+Always:
+	•	Wrap risky logic in try/catch
+	•	Fail silently with a user-friendly message
+
+Preferred:
+	•	figma.notify('Something went wrong')
+
+Avoid:
+	•	Crashing the plugin
+	•	Logging excessive console output
+
+⸻
+
+11. Common Pitfalls (VERY IMPORTANT)
+
+❌ Counting Detached Instances
+
+Detached instances do not reference mainComponent.
+Do not treat them as usage.
+
+⸻
+
+❌ Missing Nested Usage
+
+Components used inside other components still count as usage.
+Ensure full document traversal.
+
+⸻
+
+❌ Assuming Cross-File Awareness
+
+Plugins:
+	•	Cannot see other files
+	•	Cannot see library analytics
+
+Never imply:
+	•	“Safe to delete everywhere”
+
+⸻
+
+❌ Blocking the Main Thread
+
+Large files can have:
+	•	Thousands of nodes
+
+Mitigation:
+	•	Minimize scans
+	•	Batch operations
+	•	Send results incrementally if needed
+
+⸻
+
+12. Permissions & User Trust
+
+Design philosophy:
+	•	Suggest, don’t destroy
+
+Rules:
+	•	Never auto-delete nodes
+	•	Always allow user review
+	•	Prefer “Select” over “Delete”
+
+⸻
+
+13. Reference Context Files (Always Consider)
+
+Cursor should implicitly reference Context7-style canonical sources when generating or validating code.
+
+These references define the ground truth for Figma plugin development.
+
+Context7 References
+	1.	Figma Plugin API (Official)
+	•	Node types
+	•	Traversal rules
+	•	Permissions & limitations
+	•	Messaging model
+	2.	Figma Plugin Type Definitions (@figma/plugin-typings)
+	•	Accurate TypeScript interfaces
+	•	Source of truth for available properties
+	3.	Figma Plugin Manifest Spec
+	•	Required fields
+	•	UI + main entry rules
+	•	Editor type constraints
+	4.	Figma Community Plugin Examples
+	•	Canonical patterns
+	•	Proven UI ↔ code messaging flows
+	5.	Web Platform (UI iframe context)
+	•	HTML, CSS, minimal JS
+	•	No Node.js APIs
+	6.	This Repository’s Files
+	•	manifest.json
+	•	code.ts
+	•	ui.html
+	•	ui.ts
+	7.	This .cursorrules File
+	•	Overrides generic AI behavior
+	•	Enforces Figma-specific constraints
+
+Context7 Enforcement Rule
+
+When uncertain:
+	•	Prefer official Figma docs and typings over assumptions
+	•	Prefer safety and correctness over speculative features
+
+⸻
+
+14. Code Style Rules
+	•	Use TypeScript
+	•	Prefer const over let
+	•	Use descriptive variable names
+	•	No magic strings (use enums or constants)
+
+⸻
+
+15. Output Expectations
+
+Generated code must:
+	•	Compile without errors
+	•	Run in Figma without crashing
+	•	Respect API limitations
+	•	Be readable by designers
+
+If unsure:
+
+Ask for clarification instead of guessing
+
+⸻
+
+16. Final Principle
+
+Designer trust > Automation power
+
+

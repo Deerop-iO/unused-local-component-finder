@@ -1,0 +1,17 @@
+{
+  "name": "unused-component-finder",
+  "version": "1.0.0",
+  "description": "A Figma plugin that detects and lists unused local components in the current Figma file.",
+  "main": "check-build.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.121.0",
+    "typescript": "^5.9.3"
+  }
+}
